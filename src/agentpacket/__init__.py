@@ -20,7 +20,7 @@ from .packet import (
     dumps_packet,
 )
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = [
     "FORMAT",
     "__version__",

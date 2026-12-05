@@ -5,8 +5,11 @@ Examples:
     agentpacket add --packet work.packet.json --author hermes --summary "API drafted" --done "routes added" --next "write tests"
     agentpacket pack --in work.packet.json --out work.packet            # encrypted if AGENTPACKET_PASSPHRASE is set
     agentpacket split --in work.packet --out chunks.txt                  # paste into WhatsApp/SMS/Telegram
-    agentpacket join --in chunks.txt --out work.packet
+    agentpacket qr --in work.packet --out-dir ./qr                       # one QR PNG per chunk (pip install "agentpacket[qr]")
+    agentpacket qr-join --in-dir ./qr --out work.packet                  # reassemble from scanned QR images
     agentpacket resume --in work.packet --agent antigravity              # prints a resume prompt
+    agentpacket init --dry-run                                           # preview agent detection + config writes
+    agentpacket init --via npx                                           # wire MCP config + skill into detected agents
 """
 
 from __future__ import annotations
@@ -116,6 +119,24 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", required=True)
     p.add_argument("--passphrase")
 
+    p = sub.add_parser("qr", help="export a .packet file as QR PNGs, one chunk per code (needs agentpacket[qr])")
+    p.add_argument("--in", dest="inp", required=True)
+    p.add_argument("--out-dir", required=True)
+    p.add_argument("--size", type=int, default=600, help="characters per QR chunk (default 600; smaller = easier to scan)")
+
+    p = sub.add_parser("qr-join", help="reassemble a .packet file from a directory of QR images")
+    p.add_argument("--in-dir", required=True)
+    p.add_argument("--out", required=True)
+
+    p = sub.add_parser("init", help="detect installed agents and wire up MCP config + skill")
+    p.add_argument("--agents", help="comma-separated subset: hermes,antigravity,claude-code,cursor,opencode (default: detected)")
+    p.add_argument("--via", choices=["direct", "npx", "uvx"], default="direct",
+                   help="how configs should invoke the MCP server (default: direct = agentpacket-mcp on PATH)")
+    p.add_argument("--home", default=os.path.expanduser("~"), help="home directory to inspect (default: $HOME)")
+    p.add_argument("--project", default=".", help="project directory for project-scoped configs (default: .)")
+    p.add_argument("--dry-run", action="store_true", help="show the plan without writing any files")
+    p.add_argument("--no-skill", action="store_true", help="do not install the AgentPacket skill")
+
     args = parser.parse_args(argv)
     pw = _passphrase(args)
 
@@ -179,7 +200,6 @@ def main(argv: list[str] | None = None) -> int:
         elif args.cmd == "split":
             with open(args.inp, "rb") as fh:
                 data = fh.read()
-            # Validate it is really a packet before splitting.
             loads_packet(data) if b'"encrypted": false' in data else None
             text = split_text(data, chunk_size=args.size)
             with open(args.out, "w", encoding="utf-8") as fh:
@@ -210,7 +230,42 @@ def main(argv: list[str] | None = None) -> int:
             print(f"redacted {report['total']} item(s) {report['by_type']} -> {args.out}")
             print("warning: redaction is best-effort. Review the output before sharing.", file=sys.stderr)
 
-    except (ValueError, FileNotFoundError) as exc:
+        elif args.cmd == "qr":
+            from .qr import export_qr
+
+            with open(args.inp, "rb") as fh:
+                data = fh.read()
+            paths = export_qr(data, args.out_dir, chunk_size=args.size)
+            print(f"wrote {len(paths)} QR image(s) to {args.out_dir} (scan in filename order)")
+
+        elif args.cmd == "qr-join":
+            from .qr import import_qr
+
+            data = import_qr(args.in_dir)
+            with open(args.out, "wb") as fh:
+                fh.write(data)
+            print(f"reassembled QR images from {args.in_dir} -> {args.out} (integrity verified)")
+
+        elif args.cmd == "init":
+            from .init_wizard import run_init
+
+            agents = [a.strip() for a in args.agents.split(",") if a.strip()] if args.agents else None
+            report = run_init(
+                home=args.home,
+                project=args.project,
+                agents=agents,
+                via=args.via,
+                apply=not args.dry_run,
+                install_skill=not args.no_skill,
+            )
+            print(f"detected agents: {', '.join(report['detected_agents']) or '(none found — pass --agents)'}")
+            for action in report["actions"]:
+                print(f"- {action['agent']}: config {action.get('config_status')} ({action.get('config_path')})"
+                      + (f"; skill {action.get('skill_status')} ({action.get('skill_path')})" if "skill_status" in action else ""))
+            if report["dry_run"]:
+                print("dry-run: no files were written. Re-run without --dry-run to apply.")
+
+    except (ValueError, FileNotFoundError, RuntimeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     return 0

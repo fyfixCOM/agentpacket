@@ -1,7 +1,7 @@
 {
   "name": "agentpacket",
-  "version": "0.1.0",
-  "description": "Sneakernet for AI agents: carry resumable work between Hermes, Antigravity, Claude Code, Cursor and any OpenRouter model — by USB, WhatsApp, QR or SMS. No server. No cloud.",
+  "version": "0.2.0",
+  "description": "Sneakernet for AI agents: carry resumable work between Hermes, Antigravity, Claude Code, Cursor and any OpenRouter model \u2014 by USB, WhatsApp, QR or SMS. No server. No cloud.",
   "license": "MIT",
   "homepage": "https://github.com/fyfixCOM/agentpacket#readme",
   "bugs": {

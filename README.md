@@ -9,7 +9,7 @@
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 [![MCP Compatible](https://img.shields.io/badge/MCP-Compatible-8B5CF6?style=for-the-badge)](https://modelcontextprotocol.io/)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-22c55e?style=for-the-badge)](pyproject.toml)
-[![Version 0.1.0](https://img.shields.io/badge/Version-0.1.0-06b6d4?style=for-the-badge)](https://github.com/fyfixCOM/agentpacket/releases)
+[![Version 0.1.0](https://img.shields.io/badge/Version-0.2.0-06b6d4?style=for-the-badge)](https://github.com/fyfixCOM/agentpacket/releases)
 [![npm](https://img.shields.io/npm/v/agentpacket?style=for-the-badge&logo=npm&logoColor=white&color=CB3837)](https://www.npmjs.com/package/agentpacket)
 [![Stars](https://img.shields.io/github/stars/fyfixCOM/agentpacket?style=for-the-badge&logo=github&logoColor=white&color=f59e0b)](https://github.com/fyfixCOM/agentpacket/stargazers)
 
@@ -68,6 +68,10 @@ agentpacket add --packet work.packet.json --author hermes \
 AGENTPACKET_PASSPHRASE='…' agentpacket pack  --in work.packet.json --out work.packet
 agentpacket split --in work.packet --out chunks.txt
 
+# …or as QR images to photograph / print / scan (pip install "agentpacket[qr]"):
+agentpacket qr --in work.packet --out-dir ./qr
+agentpacket qr-join --in-dir ./qr --out work.packet   # on the other machine
+
 # 3️⃣  On the other machine, Antigravity reassembles & resumes
 agentpacket join   --in chunks.txt --out work.packet
 agentpacket verify --in work.packet
@@ -75,6 +79,12 @@ agentpacket resume --in work.packet --agent antigravity
 ```
 
 <img src="assets/terminal.png" alt="AgentPacket terminal demo: create, checkpoint, pack, split, join, verify, resume" width="100%">
+
+<div align="center">
+<img src="assets/qr-demo/part-001.png" alt="A real scannable AgentPacket QR chunk (part 1 of 2)" width="260">
+<br/>
+<em>☝️ A real, scannable QR chunk from the demo packet — scan part 1 & 2, then <code>agentpacket qr-join</code>.</em>
+</div>
 
 > 🤖 **No CLI handy?** Paste the resume prompt into *any* model on **OpenRouter** — that's the whole integration.
 
@@ -103,7 +113,9 @@ Full format spec: [`docs/PROTOCOL.md`](docs/PROTOCOL.md) — free for anyone to 
 | 📦 | **Portable packet format** | `agentpacket/1` JSON working file + gzipped `.packet` for travel |
 | ⛓️ | **Hash-chained checkpoints** | Tamper-evident history of who did what, and when |
 | 🔒 | **Passphrase encryption** | PBKDF2 + HMAC keystream, stdlib-only (see [Security](#-security)) |
-| 💬 | **Chat-transport split/join** | WhatsApp · SMS · Telegram · email · QR — survives out-of-order delivery |
+| 💬 | **Chat-transport split/join** | WhatsApp · SMS · Telegram · email — survives out-of-order delivery |
+| 📷 | **QR transport** | One QR PNG per chunk — photograph/print/scan packets across the air gap (`agentpacket[qr]`) |
+| 🧙 | **`agentpacket init` wizard** | Detects your agents and wires MCP config + skill into Hermes, Antigravity, Claude Code, Cursor & OpenCode automatically |
 | 🔀 | **Offline merge** | Union checkpoints, de-duplicate, surface conflicts |
 | 🧹 | **Redaction** | Best-effort secret scrubbing before you share a packet |
 | ⚡ | **Token-lean resume prompts** | Any agent — or cheap OpenRouter model — continues without redoing work |
@@ -131,6 +143,7 @@ npm install -g agentpacket              # Node wrapper (needs Python >= 3.10)
 npx -y agentpacket --help               # …or run it without installing
 agentpacket-mcp                         # MCP server (stdio) for Hermes / Antigravity / Claude Code
 pip install git+https://github.com/fyfixCOM/agentpacket   # Python, from GitHub
+pip install -e ".[qr]"                    # optional: QR code export
 uv tool install agentpacket             # or with uv
 pipx install agentpacket                # or with pipx
 ```
@@ -250,6 +263,9 @@ Paste `resume-prompt.md` as your first message to any OpenRouter model. The prom
 | `agentpacket join` | Reassemble chunks (any order, integrity-checked) |
 | `agentpacket merge` | Merge two packets with the same id |
 | `agentpacket redact` | Redact likely secrets before sharing |
+| `agentpacket qr` | Export a packet as QR PNGs, one chunk per code |
+| `agentpacket qr-join` | Reassemble a packet from a folder of QR images |
+| `agentpacket init` | Detect installed agents; wire MCP config + skill (`--dry-run` previews) |
 | `agentpacket resume` | Print a resume prompt for the next agent |
 | `agentpacket verify` | Verify the hash chain |
 | `agentpacket info` | Show packet summary |
@@ -276,7 +292,7 @@ python3 examples/demo.py
 ## 🗺️ Roadmap
 
 - [x] **v0.1** — format spec, CLI, MCP server, skill-pack, split/join, merge, redact, resume prompts
-- [ ] **v0.2** — QR-code transport (static + animated QR)
+- [x] **v0.2** — QR transport + `agentpacket init` wizard
 - [ ] **v0.3** — SMS transport adapters (GSM modem, Twilio, Africa's Talking)
 - [ ] **v0.4** — LoRa / Meshtastic transport for off-grid teams
 - [ ] **v1.0** — ed25519 packet signing (author identity across machines), expiry & selective disclosure, visual diff/merge UI

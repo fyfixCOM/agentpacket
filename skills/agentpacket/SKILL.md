@@ -26,6 +26,9 @@ work from it — even after days offline, even through a chat app.
 | `agentpacket pack` | Seal + optionally encrypt (passphrase via `AGENTPACKET_PASSPHRASE`) |
 | `agentpacket split` | Split into numbered text chunks for WhatsApp/SMS/Telegram/QR |
 | `agentpacket join` | Reassemble chunks (any order; integrity-checked) |
+| `agentpacket qr` | Export one QR PNG per chunk (needs `pip install "agentpacket[qr]"`) |
+| `agentpacket qr-join` | Reassemble a packet from a folder of QR images |
+| `agentpacket init` | Detect installed agents; wire MCP config + this skill automatically |
 | `agentpacket merge` | Merge two offline branches of the same packet |
 | `agentpacket redact` | Best-effort secret removal before sharing |
 | `agentpacket resume` / `packet_resume_prompt` | Render a compact prompt for the next agent |
