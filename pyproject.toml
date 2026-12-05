@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentpacket"
+version = "0.1.0"
+description = "Sneakernet for AI agents: carry resumable work between Hermes, Antigravity, Claude Code, Cursor and any OpenRouter model — by USB, WhatsApp, QR or SMS. No server. No cloud."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+keywords = ["ai-agents", "mcp", "offline", "handoff", "sneakernet", "hermes", "antigravity", "openrouter", "llm"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+dependencies = []
+
+[project.scripts]
+agentpacket = "agentpacket.cli:main"
+agentpacket-mcp = "agentpacket.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

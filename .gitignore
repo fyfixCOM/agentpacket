@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+# Working packets (may contain private context) — keep them out of git.
+*.packet
+*.packet.json
+!examples/*.packet.json

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "agentpacket": {
+      "command": "uvx",
+      "args": ["--from", "agentpacket", "agentpacket-mcp"]
+    }
+  }
+}

@@ -1,0 +1,6 @@
+# Hermes Agent — add to your MCP servers config (hermes config / mcp.json style).
+# Install first:  pip install agentpacket   (or: uv tool install agentpacket)
+mcp_servers:
+  agentpacket:
+    command: agentpacket-mcp
+    args: []

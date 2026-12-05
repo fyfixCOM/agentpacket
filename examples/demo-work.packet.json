@@ -1,0 +1,39 @@
+{
+  "format": "agentpacket/1",
+  "id": "d5432b95eeda42a980dd2c384a442c80",
+  "title": "Ship billing v2",
+  "goal": "Ship v2 of the billing API",
+  "status": "active",
+  "created_at": "2026-12-05T14:35:54Z",
+  "updated_at": "2026-12-05T14:35:54Z",
+  "constraints": [
+    "never change billing totals in src/billing.py"
+  ],
+  "files_touched": [
+    "src/api.py"
+  ],
+  "checkpoints": [
+    {
+      "ts": "2026-12-05T14:35:54Z",
+      "author": "hermes",
+      "summary": "Explored repo, API drafted",
+      "done": [
+        "mapped existing endpoints",
+        "added /v2 routes"
+      ],
+      "next": [
+        "write tests for /v2 routes",
+        "run the test suite"
+      ],
+      "notes": "",
+      "files_touched": [
+        "src/api.py"
+      ],
+      "prev_hash": "GENESIS",
+      "hash": "2b9a6b021675ae0d04d330658dbcb5beb9852affeed322158f4bc9695e23a2f6"
+    }
+  ],
+  "meta": {
+    "created_by": "hermes"
+  }
+}

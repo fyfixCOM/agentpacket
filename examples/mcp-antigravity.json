@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "agentpacket": {
+      "command": "agentpacket-mcp",
+      "args": []
+    }
+  }
+}
