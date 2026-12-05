@@ -1,0 +1,82 @@
+name: Publish to npm
+
+# Publishes the `agentpacket` npm wrapper whenever a GitHub Release is
+# published (tag must match package.json, e.g. v0.1.0), or manually via
+# "Run workflow" from the Actions tab.
+#
+# Required repository secret (Settings -> Secrets and variables -> Actions):
+#   NPM_TOKEN — npm access token with publish rights for `agentpacket`.
+#   * Classic "Automation" token  -> publishes directly, no approval step.
+#   * Granular token              -> may create a *staged* publish that
+#     needs one approval click at https://www.npmjs.com/package/agentpacket
+#     (this workflow warns you if that happens; it is not a failure).
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish-npm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          registry-url: https://registry.npmjs.org
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify tag matches package.json (release events)
+        if: github.event_name == 'release'
+        run: |
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          TAG_VERSION="${GITHUB_REF_NAME#v}"
+          if [ "$PKG_VERSION" != "$TAG_VERSION" ]; then
+            echo "::error::package.json version $PKG_VERSION does not match tag $TAG_VERSION"
+            exit 1
+          fi
+          echo "Version OK: $PKG_VERSION"
+
+      - name: Test Python core
+        run: |
+          pip install -e .
+          python -m unittest discover -s tests -v
+
+      - name: Smoke-test the npm launcher
+        run: |
+          node bin/agentpacket.js --help
+          echo '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | node bin/agentpacket-mcp.js | head -c 200
+          echo
+
+      - name: Publish to npm (skip if this version is already live)
+        run: |
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          if npm view "agentpacket@$PKG_VERSION" version >/dev/null 2>&1; then
+            echo "agentpacket@$PKG_VERSION is already on npm — skipping publish."
+          else
+            npm publish --access public
+          fi
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Verify on the registry
+        run: |
+          PKG_VERSION=$(node -p "require('./package.json').version")
+          for i in 1 2 3 4 5 6; do
+            if npm view "agentpacket@$PKG_VERSION" version >/dev/null 2>&1; then
+              echo "agentpacket@$PKG_VERSION is live on npm:"
+              npm view agentpacket dist-tags
+              exit 0
+            fi
+            echo "not visible yet (attempt $i/6) — a staged publish may need approval on npmjs.com"
+            sleep 20
+          done
+          echo "::warning::agentpacket@$PKG_VERSION not visible yet. If you published with a granular token, approve the staged publish at https://www.npmjs.com/package/agentpacket"

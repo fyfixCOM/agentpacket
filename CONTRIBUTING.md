@@ -39,3 +39,13 @@ python3 examples/demo.py
 - Expiry + selective disclosure (share goal+next steps, hide file contents)
 - Web UI to diff/merge two packets visually
 - Native adapters: Hermes plugin, Antigravity skill install script
+
+## Releasing (maintainers)
+
+1. Bump `version` in **both** `pyproject.toml` and `package.json` (keep them in sync), update the README version badge, and write release notes (`docs/RELEASE_vX.Y.Z.md`).
+2. Commit, then tag: `git tag -a vX.Y.Z -m "AgentPacket vX.Y.Z — …"` and push `main` + the tag.
+3. Create a GitHub Release from that tag (paste the release notes).
+4. The **Publish to npm** workflow (`.github/workflows/publish-npm.yml`) runs automatically: it checks tag ↔ `package.json` match, tests the Python core, smoke-tests the launcher, then publishes with the `NPM_TOKEN` repository secret.
+   - Classic **Automation** token → publishes directly.
+   - **Granular** token → may create a *staged* publish; approve it once at <https://www.npmjs.com/package/agentpacket> (the workflow warns if this happens).
+5. Verify: `npm view agentpacket dist-tags` should show the new version as `latest`.
