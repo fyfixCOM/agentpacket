@@ -11,3 +11,6 @@ dist/
 
 # npm tarball
 *.tgz
+
+# npm credentials (never commit)
+.npmrc
