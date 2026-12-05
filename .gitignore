@@ -8,3 +8,6 @@ dist/
 *.packet
 *.packet.json
 !examples/*.packet.json
+
+# npm tarball
+*.tgz

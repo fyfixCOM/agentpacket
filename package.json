@@ -1,0 +1,45 @@
+{
+  "name": "agentpacket",
+  "version": "0.1.0",
+  "description": "Sneakernet for AI agents: carry resumable work between Hermes, Antigravity, Claude Code, Cursor and any OpenRouter model — by USB, WhatsApp, QR or SMS. No server. No cloud.",
+  "license": "MIT",
+  "homepage": "https://github.com/fyfixCOM/agentpacket#readme",
+  "bugs": {
+    "url": "https://github.com/fyfixCOM/agentpacket/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fyfixCOM/agentpacket.git"
+  },
+  "bin": {
+    "agentpacket": "./bin/agentpacket.js",
+    "agentpacket-mcp": "./bin/agentpacket-mcp.js"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "!src/**/__pycache__/**",
+    "!src/**/*.pyc"
+  ],
+  "keywords": [
+    "ai-agents",
+    "mcp",
+    "model-context-protocol",
+    "offline",
+    "handoff",
+    "sneakernet",
+    "hermes",
+    "antigravity",
+    "claude-code",
+    "cursor",
+    "openrouter",
+    "llm"
+  ],
+  "engines": {
+    "node": ">=18",
+    "python": ">=3.10"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

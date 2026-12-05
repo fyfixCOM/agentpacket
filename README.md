@@ -10,6 +10,7 @@
 [![MCP Compatible](https://img.shields.io/badge/MCP-Compatible-8B5CF6?style=for-the-badge)](https://modelcontextprotocol.io/)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-22c55e?style=for-the-badge)](pyproject.toml)
 [![Version 0.1.0](https://img.shields.io/badge/Version-0.1.0-06b6d4?style=for-the-badge)](https://github.com/fyfixCOM/agentpacket/releases)
+[![npm](https://img.shields.io/npm/v/agentpacket?style=for-the-badge&logo=npm&logoColor=white&color=CB3837)](https://www.npmjs.com/package/agentpacket)
 [![Stars](https://img.shields.io/github/stars/fyfixCOM/agentpacket?style=for-the-badge&logo=github&logoColor=white&color=f59e0b)](https://github.com/fyfixCOM/agentpacket/stargazers)
 
 ### 📦 Carry resumable work between AI agents — by USB, WhatsApp, QR or SMS.
@@ -126,8 +127,10 @@ Full format spec: [`docs/PROTOCOL.md`](docs/PROTOCOL.md) — free for anyone to 
 ## 📦 Installation
 
 ```bash
-pip install agentpacket                 # PyPI (coming soon)
-pip install git+https://github.com/fyfixCOM/agentpacket   # from GitHub, today
+npm install -g agentpacket              # Node wrapper (needs Python >= 3.10)
+npx -y agentpacket --help               # …or run it without installing
+agentpacket-mcp                         # MCP server (stdio) for Hermes / Antigravity / Claude Code
+pip install git+https://github.com/fyfixCOM/agentpacket   # Python, from GitHub
 uv tool install agentpacket             # or with uv
 pipx install agentpacket                # or with pipx
 ```
@@ -187,6 +190,8 @@ Skill location: `~/.gemini/antigravity/skills/`.
 
 ```bash
 claude mcp add agentpacket -- uvx --from agentpacket agentpacket-mcp
+# …or via npm/npx (no uv needed):
+claude mcp add agentpacket -- npx -y agentpacket-mcp
 ```
 
 ([`examples/mcp-claude-code.json`](examples/mcp-claude-code.json) for manual config.)
